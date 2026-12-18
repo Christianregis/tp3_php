@@ -20,7 +20,7 @@ class Profil
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     private ?\DateTimeImmutable $dateNaissance = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 100)]
     private ?string $ville = null;
 
     #[ORM\Column(type: Types::TEXT)]
