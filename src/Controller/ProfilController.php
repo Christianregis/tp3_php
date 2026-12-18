@@ -12,7 +12,14 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ProfilController extends AbstractController
 {
-    // Liste des profils actifs, filtrée par ville et/ou pseudo (formulaire GET de recherche).
+    /**
+     * Affiche la liste des profils actifs avec les filtres optionnels de ville et de pseudo.
+     *
+     * @param Request $request Requête HTTP contenant les paramètres de recherche
+     * @param ProfilRepository $repo Repository utilisé pour rechercher les profils
+     *
+     * @return Response Réponse contenant la page de liste des profils
+     */
     #[Route('/profils', name: 'profil_index', methods: ['GET'])]
     public function index(Request $request, ProfilRepository $repo): Response
     {
@@ -26,7 +33,16 @@ final class ProfilController extends AbstractController
         ]);
     }
 
-    // Fiche d'un profil : erreur 404 si l'identifiant n'existe pas.
+    /**
+     * Affiche la fiche détaillée d'un profil existant.
+     *
+     * @param ProfilRepository $repo Repository utilisé pour récupérer le profil
+     * @param int $id Identifiant du profil recherché
+     *
+     * @return Response Réponse contenant la page détaillée du profil
+     *
+     * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException Si le profil n'existe pas
+     */
     #[Route('/profils/{id<\d+>}', methods: ['GET'], name: 'profil_show')]
     public function show(ProfilRepository $repo, int $id): Response
     {
@@ -40,7 +56,17 @@ final class ProfilController extends AbstractController
         ]);
     }
 
-    // Création d'un profil : affiche le formulaire (GET) puis traite la soumission (POST).
+    /**
+     * Affiche le formulaire de création d'un profil puis traite sa soumission.
+     *
+     * @param Request $request Requête HTTP contenant les données du formulaire
+     * @param ProfilRepository $repo Repository utilisé pour valider les informations du profil
+     * @param EntityManagerInterface $em Gestionnaire Doctrine utilisé pour enregistrer le profil
+     *
+     * @return Response Formulaire de création ou redirection vers la fiche du profil créé
+     *
+     * @throws \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException Si le jeton CSRF est invalide
+     */
     #[Route('/profils/nouveau', methods: ['GET', 'POST'], name: 'profil_nouveau')]
     public function nouveau(Request $request, ProfilRepository $repo, EntityManagerInterface $em): Response
     {
@@ -81,7 +107,19 @@ final class ProfilController extends AbstractController
         ]);
     }
 
-    // Modification d'un profil existant : même formulaire, objet chargé puis mis à jour avec ses setters.
+    /**
+     * Affiche le formulaire de modification d'un profil puis met à jour ses données.
+     *
+     * @param int $id Identifiant du profil à modifier
+     * @param Request $request Requête HTTP contenant les données du formulaire
+     * @param ProfilRepository $repo Repository utilisé pour récupérer et valider le profil
+     * @param EntityManagerInterface $em Gestionnaire Doctrine utilisé pour enregistrer les modifications
+     *
+     * @return Response Formulaire de modification ou redirection vers la fiche du profil modifié
+     *
+     * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException Si le profil n'existe pas
+     * @throws \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException Si le jeton CSRF est invalide
+     */
     #[Route('/profils/{id<\d+>}/modifier', methods: ['GET', 'POST'], name: 'profil_modifier')]
     public function modifier(int $id, Request $request, ProfilRepository $repo, EntityManagerInterface $em): Response
     {
@@ -131,14 +169,26 @@ final class ProfilController extends AbstractController
         ]);
     }
 
-    // Route de test (ancienne) : affiche les profils inscrits à l'instant avec dd().
+    /**
+     * Recherche les profils inscrits à l'instant puis affiche le résultat avec dd().
+     *
+     * @param EntityManagerInterface $em Gestionnaire Doctrine utilisé pour accéder aux profils
+     *
+     * @return void
+     */
     #[Route('/profils/test', name: 'profils_test', methods: ['GET'])]
     public function test(EntityManagerInterface $em){
         $profils = $em->getRepository(Profil::class)->findByDateInscription(new \DateTimeImmutable());
         dd($profils);
     }
 
-    // Récupère les quatre champs du formulaire dans la requête POST, nettoyés avec trim().
+    /**
+     * Lit les quatre champs du formulaire et nettoie leurs valeurs avec trim().
+     *
+     * @param Request $request Requête HTTP contenant les données POST
+     *
+     * @return array<string, string> Valeurs nettoyées du pseudo, de la date de naissance, de la ville et de la description
+     */
     private function lireValeurs(Request $request): array
     {
         return [
@@ -149,8 +199,15 @@ final class ProfilController extends AbstractController
         ];
     }
 
-    // Valide les saisies côté serveur et renvoie la liste des messages d'erreur (vide si tout est correct).
-    // $profilCourant sert à la modification : il peut garder son propre pseudo.
+    /**
+     * Valide les données du formulaire avant la création ou la modification d'un profil.
+     *
+     * @param array<string, string> $valeurs Valeurs saisies dans le formulaire
+     * @param ProfilRepository $repo Repository utilisé pour vérifier l'unicité du pseudo
+     * @param Profil|null $profilCourant Profil modifié, afin d'autoriser son propre pseudo
+     *
+     * @return array<int, string> Liste des messages d'erreur, vide si les données sont valides
+     */
     private function valider(array $valeurs, ProfilRepository $repo, ?Profil $profilCourant = null): array
     {
         $erreurs = [];
