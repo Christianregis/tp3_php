@@ -19,9 +19,22 @@
         }
     </style>
 
+    <form method="get" action="{{ path('profil_index') }}">
+        <label>Ville
+            <input name="ville" value="{{ ville }}">
+        </label>
+        <label>Pseudo
+            <input name="pseudo" value="{{ pseudo }}">
+        </label>
+        <button type="submit">Rechercher</button>
+    </form>
+    <p><a href="{{ path('profil_nouveau') }}">Nouveau profil</a></p>
+
     <div class="example-wrapper">
         {% for profil in profils %}
             {{ include('/profil/_card.html.twig', {profil: profil}) }}
+        {% else %}
+            <p>Aucun profil</p>
         {% endfor %}
     </div>
 {% endblock %}

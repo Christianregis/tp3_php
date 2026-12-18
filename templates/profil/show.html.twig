@@ -3,6 +3,18 @@
 {% block title %}Profil - {{ profil.getPseudo }} - {{ parent() }} {% endblock %}
 
 {% block body %}
+    {% for message in app.flashes('success') %}
+        <div class="alert-success">{{ message }}</div>
+    {% endfor %}
 
     {{ include('/profil/_card.html.twig', {profil: profil}) }}
+
+    <h2>Présentation</h2>
+    <p>{{ profil.description }}</p>
+    <p>Inscrit le {{ profil.dateInscription|date('d/m/Y à H:i') }}</p>
+
+    <p>
+        <a href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
+        <a href="{{ path('profil_index') }}">Retour à la liste</a>
+    </p>
 {% endblock %}
