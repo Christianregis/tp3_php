@@ -29,7 +29,12 @@
         <button type="submit">Rechercher</button>
     </form>
     <p><a href="{{ path('profil_nouveau') }}">Nouveau profil</a></p>
-
+    {% for message in app.flashes('success') %}
+        <div class="alert-success">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('danger') %}
+        <div class="alert-danger">{{ message }}</div>
+    {% endfor %}
     <div class="example-wrapper">
         {% for profil in profils %}
             {{ include('/profil/_card.html.twig', {profil: profil}) }}

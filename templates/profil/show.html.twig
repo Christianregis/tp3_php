@@ -16,11 +16,19 @@
     <p>{{ profil.description }}</p>
     <p>Inscrit le {{ profil.dateInscription|date('d/m/Y à H:i') }}</p>
 
+    {% if envoye and recu %}
+        <span class="badge badge-success">C'est un match !</span>
+    {% elseif envoye %}
+        <span class="badge badge-success">Vous lui avez envoyé un cœur</span>
+    {% elseif recu %}
+        <span class="badge badge-success">Ce profil vous a envoyé un cœur</span>
+    {% endif %}
+
     <p>
         <a href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
         <a href="{{ path('profil_index') }}">Retour à la liste</a>
     </p>
-    {% if app.session.get('profil_id') != profil.id %}
+    {% if app.session.get('profil_id') != profil.id and not envoye and not recu %}
         {{ include('/profil/_bouton_coeur.html.twig', {profil: profil}) }}
     {% endif %}
 {% endblock %}
