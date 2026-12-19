@@ -18,6 +18,7 @@
             <li><a href="{{ path('sujet_index') }}">Sujets</a></li>
             <li><a href="{{ path('profil_index') }}">Profils</a></li>
             {% if app.session.get('profil_pseudo') %}
+                <li><a href="{{ path('coeur_mes_coeurs') }}">Mes cœurs</a></li>
                 Connecté·e : <strong>{{ app.session.get('profil_pseudo') }}</strong>
                 <form method="post" action="{{ path('demo_deconnexion') }}" style="display:inline">
                     <input type="hidden" name="_token" value="{{ csrf_token('demo_deconnexion') }}">

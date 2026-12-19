@@ -1,0 +1,34 @@
+{% extends "base.html.twig" %}
+{% block title %}Mes Coeurs{% endblock %}
+{% block body %}
+	<h1>Mes cœurs</h1>
+
+	<section>
+		<h2>Mes matchs</h2>
+		{% for profil in matchs %}
+			{% include 'profil/_card.html.twig' with {profil: profil} %}
+		{% else %}
+			<p>Vous n'avez encore aucun match.</p>
+		{% endfor %}
+	</section>
+
+	<section>
+		<h2>Cœurs envoyés</h2>
+		{% for coeur in envoyes %}
+			{% include 'profil/_card.html.twig' with {profil: coeur.destinataire} %}
+			<p>Envoyé le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+		{% else %}
+			<p>Vous n'avez encore envoyé aucun cœur.</p>
+		{% endfor %}
+	</section>
+
+	<section>
+		<h2>Cœurs reçus</h2>
+		{% for coeur in recus %}
+			{% include 'profil/_card.html.twig' with {profil: coeur.emetteur} %}
+			<p>Reçu le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+		{% else %}
+			<p>Vous n'avez encore reçu aucun cœur.</p>
+		{% endfor %}
+	</section>
+{% endblock %}

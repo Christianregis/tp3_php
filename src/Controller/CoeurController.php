@@ -15,7 +15,7 @@ final class CoeurController extends AbstractController
     #[Route('/profils/{id<\d+>}/coeur', methods: ['POST'], name: 'coeur_envoyer')]
     public function envoyer(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo, EntityManagerInterface $entityManager)
     {
-        if (!$this->isCsrfTokenValid('coeur_envoyer'."_".$id, $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('coeur_envoyer' . "_" . $id, $request->request->get('_token'))) {
             $this->addFlash('danger', 'Le token CSRF est invalide.');
             return $this->redirectToRoute('demo_connexion');
         }
@@ -70,5 +70,33 @@ final class CoeurController extends AbstractController
         }
 
         return $this->redirectToRoute('profil_show', ['id' => $destinataire->getId()]);
+    }
+
+    #[Route('/mes-cours', name: 'coeur_mes_coeurs', methods: ['GET'])]
+    public function mesCoeurs(Request $request, CoeurRepository $coeurRepo, ProfilRepository $profilRepo)
+    {
+        $session = $request->getSession();
+        $currentProfilId = $session->get('profil_id');
+        if (!$currentProfilId) {
+            return $this->redirectToRoute('demo_deconnexion');
+        }
+        $currentProfil = $profilRepo->find($currentProfilId);
+        $sendedCoeurs = $coeurRepo->findBy(
+            ['emetteur' => $currentProfil],
+            ['dateEnvoi' => 'DESC']
+        );
+
+        $receivedCoeurs = $coeurRepo->findBy(
+            ['destinataire' => $currentProfil],
+            ['dateEnvoi' => 'DESC']
+        );
+
+        $matchs = $coeurRepo->findMatchs($currentProfil);
+
+        return $this->render('coeur/mes_coeurs.html.twig', [
+            'envoyes' => $sendedCoeurs,
+            'recus' => $receivedCoeurs,
+            'matchs' => $matchs,
+        ]);
     }
 }

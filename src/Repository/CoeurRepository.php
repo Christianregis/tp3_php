@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Coeur;
+use App\Entity\Profil;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -40,4 +41,21 @@ class CoeurRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    /** @return Coeur[] */
+    public function findMatchs(Profil $moi): array
+    {
+        return $this->createQueryBuilder('c')
+            ->innerJoin(
+                Coeur::class,
+                'r',
+                'WITH',
+                'r.emetteur = c.destinataire AND r.destinataire = c.emetteur'
+            )
+            ->andWhere('c.emetteur = :moi')
+            ->setParameter('moi', $moi)
+            ->orderBy('c.dateEnvoi', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }
