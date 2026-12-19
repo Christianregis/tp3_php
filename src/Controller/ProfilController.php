@@ -177,7 +177,8 @@ final class ProfilController extends AbstractController
      * @return void
      */
     #[Route('/profils/test', name: 'profils_test', methods: ['GET'])]
-    public function test(EntityManagerInterface $em){
+    public function test(EntityManagerInterface $em)
+    {
         $profils = $em->getRepository(Profil::class)->findByDateInscription(new \DateTimeImmutable());
         dd($profils);
     }
@@ -246,5 +247,11 @@ final class ProfilController extends AbstractController
         }
 
         return $erreurs;
+    }
+    private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
+    {
+        $id = $request->getSession()->get('profil_id');
+        $profil = $id ? $repo->find($id) : null;
+        return ($profil && $profil->isActif()) ? $profil : null;
     }
 }

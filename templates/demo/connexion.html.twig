@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}Choix du partenaire - {{ parent() }} {% endblock %}
+{% block title %}Choix du profil - {{ parent() }} {% endblock %}
 {% block stylessheets %}
     <style>
         .profil-card {
@@ -90,7 +90,6 @@
 
             <article class="profil-card">
                 <header class="profil-card__header">
-                    <div class="profil-card__avatar" aria-hidden="true">{{ profil.getPseudo()|slice(0, 2)|upper }}</div>
                     <div>
                         <h2 class="profil-card__title">{{ profil.getPseudo() }}</h2>
                         <p class="profil-card__subtitle">Profil membre</p>
