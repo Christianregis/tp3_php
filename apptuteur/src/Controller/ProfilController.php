@@ -274,4 +274,51 @@ final class ProfilController extends AbstractController
         $profil = $id ? $repo->find($id) : null;
         return ($profil && $profil->isActif()) ? $profil : null;
     }
+
+
+    #[Route('/decouvrir', name: 'profil_decouvrir', methods: ['GET'])]
+    public function decouvrir(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo)
+    {
+
+        $profilCourant = $this->profilCourant($request, $repo);
+        if (!$profilCourant) {
+            $this->addFlash('danger', 'Choisissez d\'abord un profil actif.');
+            return $this->redirectToRoute('demo_connexion');
+        }
+
+        $ville  = trim((string) $request->query->get('ville', ''));
+        $ageMin = $request->query->get('ageMin', null);
+        $ageMax = $request->query->get('ageMax', null);
+
+        if (ctype_digit((string)$ageMin)) {
+            $ageMin = (int)$ageMin;
+        } else {
+            $ageMin = null;
+        }
+
+        if (ctype_digit((string)$ageMax)) {
+            $ageMax = (int)$ageMax;
+        } else {
+            $ageMax = null;
+        }
+
+        if ($ageMin !== null && $ageMax !== null && $ageMin > $ageMax) {
+            $this->addFlash('danger', 'L\'âge minimum ne peut pas être supérieur à l\'âge maximum.');
+            return $this->redirectToRoute('profil_decouvrir');
+        }
+
+        $exclus = [$profilCourant->getId()];
+        foreach ($coeurRepo->findBy(['emetteur' => $profilCourant]) as $coeur) {
+            $exclus[] = $coeur->getDestinataire()->getId();
+        }
+
+        $profilsADecouvrir = $repo->decouvrir($exclus, $ville, $ageMin, $ageMax);
+
+        return $this->render('profil/decouvrir.html.twig', [
+            'profils' => $profilsADecouvrir,
+            'ville' => $ville,
+            'ageMin' => $ageMin,
+            'ageMax' => $ageMax,
+        ]);
+    }
 }

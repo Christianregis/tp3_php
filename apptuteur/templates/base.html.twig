@@ -17,6 +17,7 @@
             <li><a href="#">Etudiants</a></li>
             <li><a href="{{ path('sujet_index') }}">Sujets</a></li>
             <li><a href="{{ path('profil_index') }}">Profils</a></li>
+            <li><a href="{{ path('profil_decouvrir') }}">Découvrir</a></li>
             {% if app.session.get('profil_pseudo') %}
                 <li><a href="{{ path('coeur_mes_coeurs') }}">Mes cœurs</a></li>
                 Connecté·e : <strong>{{ app.session.get('profil_pseudo') }}</strong>

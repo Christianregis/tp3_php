@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Profil;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -45,7 +46,8 @@ class ProfilRepository extends ServiceEntityRepository
      * @param $dateInscription
      * @return Profil[]
      */
-    public function findByDateInscription($dateInscription): array {
+    public function findByDateInscription($dateInscription): array
+    {
         return $this->createQueryBuilder('p')
             ->where('p.dateInscription = :dateInscription')
             ->setParameter('dateInscription', $dateInscription)
@@ -76,6 +78,42 @@ class ProfilRepository extends ServiceEntityRepository
                 ->setParameter('pseudo', '%' . $pseudo . '%');
         }
 
+        return $qb->getQuery()->getResult();
+    }
+
+    /** @return Profil[] */
+    public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array
+    {
+        $aujourdhui = new \DateTimeImmutable('today');
+        $qb = $this->createQueryBuilder('p')
+            ->andWhere('p.actif = :actif')
+            ->setParameter('actif', true)
+            ->andWhere('p.id NOT IN (:exclus)')
+            ->setParameter('exclus', $exclus)
+            ->orderBy('p.dateInscription', 'DESC');
+        if ($ville !== '') {
+            $qb->andWhere('p.ville = :ville')
+                ->setParameter('ville', $ville);
+        }
+        if ($ageMin !== null) {
+            // âge >= ageMin <=> né au plus tard il y a ageMin ans
+            $qb->andWhere('p.dateNaissance <= :neAvant')
+                ->setParameter(
+                    'neAvant',
+                    $aujourdhui->modify("-{$ageMin} years"),
+                    Types::DATE_IMMUTABLE
+                );
+        }
+        if ($ageMax !== null) {
+            // À compléter : âge <= ageMax
+            // <=> né strictement après (aujourd'hui - (ageMax + 1) ans)
+            $qb->andWhere('p.dateNaissance > :neApres')
+                ->setParameter(
+                    'neApres',
+                    $aujourdhui->modify("-" . ($ageMax + 1) . " years"),
+                    Types::DATE_IMMUTABLE
+                );
+        }
         return $qb->getQuery()->getResult();
     }
 }
