@@ -83,7 +83,14 @@
         }
     </style>
 {% endblock %}
+
 {% block body %}
+    {% for message in app.flashes('success') %}
+        <div class="alert-success">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('danger') %}
+        <div class="alert-danger">{{ message }}</div>
+    {% endfor %}
     {% for profil in profils %}
         <form action="{{ path('demo_choisir', {id: profil.id()}) }}" method="post">
             <input type="hidden" name="_token" value="{{ csrf_token('demo_choisir') }}">

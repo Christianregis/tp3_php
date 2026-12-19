@@ -6,6 +6,9 @@
     {% for message in app.flashes('success') %}
         <div class="alert-success">{{ message }}</div>
     {% endfor %}
+    {% for message in app.flashes('danger') %}
+        <div class="alert-danger">{{ message }}</div>
+    {% endfor %}
 
     {{ include('/profil/_card.html.twig', {profil: profil}) }}
 
@@ -17,4 +20,7 @@
         <a href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
         <a href="{{ path('profil_index') }}">Retour à la liste</a>
     </p>
+    {% if app.session.get('profil_id') != profil.id %}
+        {{ include('/profil/_bouton_coeur.html.twig', {profil: profil}) }}
+    {% endif %}
 {% endblock %}
