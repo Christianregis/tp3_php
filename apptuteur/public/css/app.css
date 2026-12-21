@@ -41,6 +41,10 @@ ul li a:hover {
     transform: translateY(-1px);
 }
 
+.active {
+    background-color: black;
+}
+
 ul li a:focus-visible {
     outline: 3px solid #bfdbfe;
     outline-offset: 3px;

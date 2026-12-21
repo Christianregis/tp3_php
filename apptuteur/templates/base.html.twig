@@ -12,21 +12,22 @@
 
     </head>
     <body>
+        {% set route = app.request.attributes.get('_route') %}
         <ul>
-            <li><a href="{{ path('tuteur_index') }}">Tuteurs</a></li>
+            <li><a href="{{ path('tuteur_index') }}" class="{{ route == 'tuteur_index' ? 'active' : '' }}">Tuteurs</a></li>
             <li><a href="#">Etudiants</a></li>
-            <li><a href="{{ path('sujet_index') }}">Sujets</a></li>
-            <li><a href="{{ path('profil_index') }}">Profils</a></li>
-            <li><a href="{{ path('profil_decouvrir') }}">Découvrir</a></li>
+            <li><a href="{{ path('sujet_index') }}" class="{{ route == 'sujet_index' ? 'active' : '' }}">Sujets</a></li>
+            <li><a href="{{ path('profil_index') }}" class="{{ route == 'profil_index' ? 'active' : '' }}">Profils</a></li>
+            <li><a href="{{ path('profil_decouvrir') }}" class="{{ route == 'profil_decouvrir' ? 'active' : '' }}">Découvrir</a></li>
             {% if app.session.get('profil_pseudo') %}
-                <li><a href="{{ path('coeur_mes_coeurs') }}">Mes cœurs</a></li>
+                <li><a href="{{ path('coeur_mes_coeurs') }}" class="{{ route == 'coeur_mes_coeurs' ? 'active' : '' }}">Mes cœurs</a></li>
                 Connecté·e : <strong>{{ app.session.get('profil_pseudo') }}</strong>
                 <form method="post" action="{{ path('demo_deconnexion') }}" style="display:inline">
                     <input type="hidden" name="_token" value="{{ csrf_token('demo_deconnexion') }}">
                     <button type="submit">Changer de profil</button>
                 </form>
             {% else %}
-                <a href="{{ path('demo_connexion') }}">Choisir un profil</a>
+                <a href="{{ path('demo_connexion') }}" class="{{ route == 'demo_connexion' ? 'active' : '' }}">Choisir un profil</a>
             {% endif %}
         </ul>
         {% block body %}{% endblock %}

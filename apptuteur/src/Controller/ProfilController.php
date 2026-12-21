@@ -73,6 +73,8 @@ final class ProfilController extends AbstractController
         }
         return $this->render('profil/show.html.twig', [
             'profil' => $profil,
+            'envoye'=> false,
+            'recu' => false
         ]);
     }
 
