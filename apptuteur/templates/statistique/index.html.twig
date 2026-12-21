@@ -1,0 +1,40 @@
+{% extends "base.html.twig" %}
+{% block title %}Statistiques - {{parent()}} {% endblock %}
+{% block body %}
+<h1>Statistiques</h1>
+
+<table>
+	<thead>
+		<tr>
+			<th>Indicateur</th>
+			<th>Nombre</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>Profils actifs</td>
+			<td>{{ countProfilsActif }}</td>
+		</tr>
+		<tr>
+			<td>Total de cœurs</td>
+			<td>{{ countCoeurs }}</td>
+		</tr>
+	</tbody>
+</table>
+
+<h2>Détail des profils</h2>
+<table>
+	<thead>
+		<tr>
+			<th>Les plus aimes</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for profil in lesPlusAimes %}
+			<tr>
+				<td>{{ profil.pseudo }}</td>
+			</tr>
+		{% endfor %}
+	</tbody>
+</table>
+{% endblock %}

@@ -116,4 +116,16 @@ class ProfilRepository extends ServiceEntityRepository
         }
         return $qb->getQuery()->getResult();
     }
+
+    public function compterParVille(): array
+    {
+        return $this->createQueryBuilder('p')
+            ->select('p.ville AS ville, COUNT(p.id) AS nombre')
+            ->andWhere('p.actif = :actif')
+            ->setParameter('actif', true)
+            ->groupBy('p.ville')
+            ->orderBy('nombre', 'DESC')
+            ->getQuery()
+            ->getArrayResult();
+    }
 }
