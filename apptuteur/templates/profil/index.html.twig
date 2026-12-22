@@ -1,45 +1,28 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello ProfilController!{% endblock %}
+{% block title %}Profils - {{ parent() }}{% endblock %}
 
 {% block body %}
-    <style>
-        .example-wrapper {
-            margin: 1em auto;
-            max-width: 800px;
-            width: 95%;
-            font: 18px/1.5 sans-serif;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-            gap: 1rem;
-        }
-        .example-wrapper code {
-            background: #f5f5f5;
-            padding: 2px 6px;
-        }
-    </style>
+    <div class="page__entete">
+        <h1>Les profils</h1>
+        <a class="bouton" href="{{ path('profil_nouveau') }}">Nouveau profil</a>
+    </div>
 
-    <form method="get" action="{{ path('profil_index') }}">
+    <form method="get" action="{{ path('profil_index') }}" class="filtres">
         <label>Ville
             <input name="ville" value="{{ ville }}">
         </label>
         <label>Pseudo
             <input name="pseudo" value="{{ pseudo }}">
         </label>
-        <button type="submit">Rechercher</button>
+        <button type="submit" class="bouton bouton--sobre">Rechercher</button>
     </form>
-    <p><a href="{{ path('profil_nouveau') }}">Nouveau profil</a></p>
-    {% for message in app.flashes('success') %}
-        <div class="alert-success">{{ message }}</div>
-    {% endfor %}
-    {% for message in app.flashes('danger') %}
-        <div class="alert-danger">{{ message }}</div>
-    {% endfor %}
-    <div class="example-wrapper">
+
+    <div class="cartes">
         {% for profil in profils %}
-            {{ include('/profil/_card.html.twig', {profil: profil}) }}
+            {{ include('profil/_carte.html.twig', {profil: profil}) }}
         {% else %}
-            <p>Aucun profil</p>
+            <p class="vide">Aucun profil</p>
         {% endfor %}
     </div>
 {% endblock %}

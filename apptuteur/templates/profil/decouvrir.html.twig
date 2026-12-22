@@ -1,35 +1,37 @@
-{% extends "base.html.twig" %}
+{% extends 'base.html.twig' %}
 
-{% block title %}Découvrir - {{ parent() }} {% endblock %}
+{% block title %}Découvrir - {{ parent() }}{% endblock %}
 
 {% block body %}
-    {% for message in app.flashes('success') %}
-        <div class="alert-success">{{ message }}</div>
-    {% endfor %}
-    {% for message in app.flashes('danger') %}
-        <div class="alert-danger">{{ message }}</div>
-    {% endfor %}
     <h1>Découvrir</h1>
 
-    <form method="get" action="{{ path('profil_decouvrir') }}">
+    <form method="get" action="{{ path('profil_decouvrir') }}" class="filtres">
         <label>Ville
             <input name="ville" value="{{ ville }}">
         </label>
         <label>Âge minimum
-            <input name="ageMin" type="number" value="{{ ageMin }}" min="18" max="99">
+            <input name="ageMin" type="number" min="18" max="99" value="{{ ageMin }}">
         </label>
         <label>Âge maximum
-            <input name="ageMax" type="number" value="{{ ageMax }}" min="18" max="99">
+            <input name="ageMax" type="number" min="18" max="99" value="{{ ageMax }}">
         </label>
-        <button type="submit">Rechercher</button>
+        <button type="submit" class="bouton bouton--sobre">Rechercher</button>
     </form>
 
-
-    {% for profil in profils %}
-        {{ include('/profil/_card.html.twig', {profil: profil}) }}
-        {{ include('/profil/_bouton_coeur.html.twig', {profil: profil}) }}
+    {% if erreur %}
+        <div class="flash flash--danger">{{ erreur }}</div>
     {% else %}
-        <p>Aucun profil à découvrir</p>
-    {% endfor %}
-
+        <div class="cartes">
+            {% for profil in profils %}
+                <div class="carte-action">
+                    {{ include('profil/_carte.html.twig', {profil: profil}) }}
+                    <div class="carte-action__pied">
+                        {{ include('profil/_bouton_coeur.html.twig', {profil: profil}) }}
+                    </div>
+                </div>
+            {% else %}
+                <p class="vide">Aucun profil à découvrir</p>
+            {% endfor %}
+        </div>
+    {% endif %}
 {% endblock %}

@@ -1,0 +1,13 @@
+<article class="carte-profil">
+    <header class="carte-profil__entete">
+        <span class="avatar" aria-hidden="true">{{ profil.pseudo|slice(0, 2)|upper }}</span>
+        <div>
+            <h2 class="carte-profil__nom">{{ profil.pseudo }}</h2>
+            <p class="carte-profil__meta">{{ profil.ville }} · {{ profil.age }} ans</p>
+        </div>
+    </header>
+    <p class="carte-profil__texte">{{ profil.description|slice(0, 80) }}{{ profil.description|length > 80 ? '…' : '' }}</p>
+    {% if not sans_lien|default(false) %}
+        <a class="carte-profil__lien" href="{{ path('profil_show', {id: profil.id}) }}">Voir la fiche →</a>
+    {% endif %}
+</article>

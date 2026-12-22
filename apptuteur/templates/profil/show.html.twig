@@ -1,34 +1,34 @@
 {% extends 'base.html.twig' %}
+{% import 'macros/ui.html.twig' as ui %}
 
-{% block title %}Profil - {{ profil.getPseudo }} - {{ parent() }} {% endblock %}
+{% block title %}{{ profil.pseudo }} - {{ parent() }}{% endblock %}
 
 {% block body %}
-    {% for message in app.flashes('success') %}
-        <div class="alert-success">{{ message }}</div>
-    {% endfor %}
-    {% for message in app.flashes('danger') %}
-        <div class="alert-danger">{{ message }}</div>
-    {% endfor %}
+    <h1>Profil de {{ profil.pseudo }}</h1>
 
-    {{ include('/profil/_card.html.twig', {profil: profil}) }}
+    <div class="fiche">
+        {{ include('profil/_carte.html.twig', {profil: profil, sans_lien: true}) }}
 
-    <h2>Présentation</h2>
-    <p>{{ profil.description }}</p>
-    <p>Inscrit le {{ profil.dateInscription|date('d/m/Y à H:i') }}</p>
+        <div class="fiche__contenu">
+            {% if match %}
+                {{ ui.badge("C'est un match !", 'success') }}
+            {% elseif envoye %}
+                {{ ui.badge('Vous lui avez envoyé un cœur', 'info') }}
+            {% elseif recu %}
+                {{ ui.badge('Ce profil vous a envoyé un cœur', 'warning') }}
+            {% endif %}
 
-    {% if envoye and recu %}
-        <span class="badge badge-success">C'est un match !</span>
-    {% elseif envoye %}
-        <span class="badge badge-success">Vous lui avez envoyé un cœur</span>
-    {% elseif recu %}
-        <span class="badge badge-success">Ce profil vous a envoyé un cœur</span>
-    {% endif %}
+            <h2>Présentation</h2>
+            <p>{{ profil.description }}</p>
+            <p class="discret">Inscrit le {{ profil.dateInscription|date('d/m/Y à H:i') }}</p>
 
-    <p>
-        <a href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
-        <a href="{{ path('profil_index') }}">Retour à la liste</a>
-    </p>
-    {% if app.session.get('profil_id') != profil.id and not envoye and not recu %}
-        {{ include('/profil/_bouton_coeur.html.twig', {profil: profil}) }}
-    {% endif %}
+            <div class="actions">
+                {% if moi and moi.id != profil.id and not envoye %}
+                    {{ include('profil/_bouton_coeur.html.twig', {profil: profil}) }}
+                {% endif %}
+                <a class="bouton bouton--sobre" href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
+                <a class="bouton bouton--sobre" href="{{ path('profil_index') }}">Retour à la liste</a>
+            </div>
+        </div>
+    </div>
 {% endblock %}

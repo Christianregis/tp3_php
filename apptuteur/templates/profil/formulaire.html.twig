@@ -1,39 +1,35 @@
 {% extends 'base.html.twig' %}
-{% block title %}Profil – Affinités{% endblock %}
+
+{% block title %}{{ titre }} - {{ parent() }}{% endblock %}
+
 {% block body %}
     <h1>{{ titre }}</h1>
-    {% for erreur in erreurs %}<p>{{ erreur }}</p>{% endfor %}
-    <form method="post" action="{{ path(action, parametres) }}">
+
+    {% if erreurs %}
+        <div class="flash flash--danger">
+            <ul>
+                {% for erreur in erreurs %}<li>{{ erreur }}</li>{% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="post" action="{{ path(action, parametres) }}" class="formulaire">
         <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
         <label>Pseudo
-            <input
-                name="pseudo"
-                maxlength="50"
-                required
-                value="{{ valeurs.pseudo|default('') }}"
-            >
+            <input name="pseudo" maxlength="50" required value="{{ valeurs.pseudo|default('') }}">
         </label>
-        <br>
         <label>Date de naissance
-            <input
-                type="date"
-                name="dateNaissance"
-                required
-                value="{{ valeurs.dateNaissance|default('') }}"
-            >
-        </label><br>
+            <input type="date" name="dateNaissance" required value="{{ valeurs.dateNaissance|default('') }}">
+        </label>
         <label>Ville
-            <input
-                name="ville"
-                maxlength="100"
-                required
-                value="{{ valeurs.ville|default('') }}"
-            >
-        </label><br>
+            <input name="ville" maxlength="100" required value="{{ valeurs.ville|default('') }}">
+        </label>
         <label>Présentation
-            <textarea name="description" required
- >{{ valeurs.description|default('') }}</textarea>
-        </label><br> <button type="submit">Enregistrer</button>
+            <textarea name="description" rows="5" required>{{ valeurs.description|default('') }}</textarea>
+        </label>
+        <div class="actions">
+            <button type="submit" class="bouton">Enregistrer</button>
+            <a class="bouton bouton--sobre" href="{{ path('profil_index') }}">Retour à la liste</a>
+        </div>
     </form>
-    <a href="{{ path('profil_index') }}">Retour à la liste</a>
 {% endblock %}
