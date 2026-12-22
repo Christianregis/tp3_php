@@ -35,46 +35,39 @@ final class ProfilController extends AbstractController
     }
 
     /**
-     * Affiche la fiche détaillée d'un profil existant.
+     * Affiche la fiche d'un profil avec l'état de la relation (cœur envoyé, reçu ou match) pour le profil courant.
      *
-     * @param ProfilRepository $repo Repository utilisé pour récupérer le profil
      * @param int $id Identifiant du profil recherché
+     * @param Request $request Requête HTTP donnant accès à la session
+     * @param ProfilRepository $repo Repository utilisé pour récupérer le profil et le profil courant
+     * @param CoeurRepository $coeurRepo Repository utilisé pour retrouver les cœurs échangés
      *
      * @return Response Réponse contenant la page détaillée du profil
      *
      * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException Si le profil n'existe pas
      */
     #[Route('/profils/{id<\d+>}', methods: ['GET'], name: 'profil_show')]
-    public function show(ProfilRepository $repo, int $id, CoeurRepository $coeurRepo, Request $request): Response
+    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
     {
         $profil = $repo->find($id);
         if (!$profil) {
             throw $this->createNotFoundException('Profil introuvable.');
         }
-        $session = $request->getSession();
-        $profilCourantId = $session->get('profil_id');
-        if ($profilCourantId) {
-            $profilCourant = $repo->find($profilCourantId);
-            $envoye = $coeurRepo->findOneBy([
-                'emetteur' => $profilCourant,
-                'destinataire' => $profil,
-            ]) !== null;
-            $recu = $coeurRepo->findOneBy([
-                'emetteur' => $profil,
-                'destinataire' => $profilCourant,
-            ]) !== null;
 
-            return $this->render('profil/show.html.twig', [
-                'profil' => $profil,
-                'envoye' => $envoye,
-                'recu' => $recu,
-                'match' => $envoye && $recu,
-            ]);
+        $moi = $this->profilCourant($request, $repo);
+        $envoye = false;
+        $recu = false;
+        if ($moi !== null && $moi->getId() !== $profil->getId()) {
+            $envoye = $coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $profil]) !== null;
+            $recu = $coeurRepo->findOneBy(['emetteur' => $profil, 'destinataire' => $moi]) !== null;
         }
+
         return $this->render('profil/show.html.twig', [
             'profil' => $profil,
-            'envoye'=> false,
-            'recu' => false
+            'moi' => $moi,
+            'envoye' => $envoye,
+            'recu' => $recu,
+            'match' => $envoye && $recu,
         ]);
     }
 
@@ -172,7 +165,6 @@ final class ProfilController extends AbstractController
                 $profil->setVille($valeurs['ville']);
                 $profil->setDescription($valeurs['description']);
 
-                // Pas de persist() : l'objet est déjà suivi par Doctrine, flush() suffit.
                 $em->flush();
 
                 $this->addFlash('success', 'Profil modifié avec succès.');
@@ -189,20 +181,6 @@ final class ProfilController extends AbstractController
             'parametres' => ['id' => $id],
             'token_id' => 'profil_modifier_' . $id,
         ]);
-    }
-
-    /**
-     * Recherche les profils inscrits à l'instant puis affiche le résultat avec dd().
-     *
-     * @param EntityManagerInterface $em Gestionnaire Doctrine utilisé pour accéder aux profils
-     *
-     * @return void
-     */
-    #[Route('/profils/test', name: 'profils_test', methods: ['GET'])]
-    public function test(EntityManagerInterface $em)
-    {
-        $profils = $em->getRepository(Profil::class)->findByDateInscription(new \DateTimeImmutable());
-        dd($profils);
     }
 
     /**
@@ -270,57 +248,67 @@ final class ProfilController extends AbstractController
 
         return $erreurs;
     }
+    /**
+     * Retrouve le profil courant à partir de l'identifiant conservé en session.
+     *
+     * @param Request $request Requête HTTP donnant accès à la session
+     * @param ProfilRepository $repo Repository utilisé pour relire le profil en base
+     *
+     * @return Profil|null Le profil courant s'il existe et reste actif, sinon null
+     */
     private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
     {
         $id = $request->getSession()->get('profil_id');
         $profil = $id ? $repo->find($id) : null;
+
         return ($profil && $profil->isActif()) ? $profil : null;
     }
 
-
+    /**
+     * Propose les profils actifs que le profil courant n'a pas encore aimés, filtrés par ville et tranche d'âge.
+     *
+     * @param Request $request Requête HTTP contenant les critères (ville, ageMin, ageMax)
+     * @param ProfilRepository $repo Repository utilisé pour le profil courant et la recherche
+     * @param CoeurRepository $coeurRepo Repository utilisé pour exclure les profils déjà aimés
+     *
+     * @return Response La page Découvrir, ou une redirection vers le choix du profil s'il n'y a pas de profil courant
+     */
     #[Route('/decouvrir', name: 'profil_decouvrir', methods: ['GET'])]
-    public function decouvrir(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo)
+    public function decouvrir(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
     {
+        $moi = $this->profilCourant($request, $repo);
+        if (!$moi) {
+            $this->addFlash('danger', 'Choisissez d\'abord un profil.');
 
-        $profilCourant = $this->profilCourant($request, $repo);
-        if (!$profilCourant) {
-            $this->addFlash('danger', 'Choisissez d\'abord un profil actif.');
             return $this->redirectToRoute('demo_connexion');
         }
 
-        $ville  = trim((string) $request->query->get('ville', ''));
-        $ageMin = $request->query->get('ageMin', null);
-        $ageMax = $request->query->get('ageMax', null);
+        $ville = trim((string) $request->query->get('ville', ''));
+        $ageMin = trim((string) $request->query->get('ageMin', ''));
+        $ageMax = trim((string) $request->query->get('ageMax', ''));
+        $ageMin = ctype_digit($ageMin) ? (int) $ageMin : null;
+        $ageMax = ctype_digit($ageMax) ? (int) $ageMax : null;
 
-        if (ctype_digit((string)$ageMin)) {
-            $ageMin = (int)$ageMin;
-        } else {
-            $ageMin = null;
-        }
-
-        if (ctype_digit((string)$ageMax)) {
-            $ageMax = (int)$ageMax;
-        } else {
-            $ageMax = null;
-        }
-
+        $erreur = null;
         if ($ageMin !== null && $ageMax !== null && $ageMin > $ageMax) {
-            $this->addFlash('danger', 'L\'âge minimum ne peut pas être supérieur à l\'âge maximum.');
-            return $this->redirectToRoute('profil_decouvrir');
+            $erreur = 'L\'âge minimum ne peut pas dépasser l\'âge maximum.';
         }
 
-        $exclus = [$profilCourant->getId()];
-        foreach ($coeurRepo->findBy(['emetteur' => $profilCourant]) as $coeur) {
-            $exclus[] = $coeur->getDestinataire()->getId();
+        $profils = [];
+        if ($erreur === null) {
+            $exclus = [$moi->getId()];
+            foreach ($coeurRepo->findBy(['emetteur' => $moi]) as $coeur) {
+                $exclus[] = $coeur->getDestinataire()->getId();
+            }
+            $profils = $repo->decouvrir($exclus, $ville, $ageMin, $ageMax);
         }
-
-        $profilsADecouvrir = $repo->decouvrir($exclus, $ville, $ageMin, $ageMax);
 
         return $this->render('profil/decouvrir.html.twig', [
-            'profils' => $profilsADecouvrir,
+            'profils' => $profils,
             'ville' => $ville,
             'ageMin' => $ageMin,
             'ageMax' => $ageMax,
+            'erreur' => $erreur,
         ]);
     }
 }
