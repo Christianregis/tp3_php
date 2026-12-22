@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Controller;
+
 use Symfony\Component\Routing\Annotation\Route;
 use App\Service\TuteurProvider;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,6 +43,43 @@ final class CoeurController extends AbstractController
             'dir' => $dir,
             'vue' => in_array($request->query->get('vue'), ['cartes', 'carte'], true) ? 'cartes' : 'tableau',
             'competences' => FormController::COMPETENCES,
+        ]);
+    }
+    
+    /** Fiche d'un tuteur ; erreur 404 si l'identifiant n'existe pas. */
+    #[Route('/tuteurs/{id<\d+>}', name: 'tuteur_show', methods: ['GET'])]
+    public function show(int $id, TuteurProvider $provider): Response
+    {
+        $tuteur = $provider->find($id);
+        if ($tuteur === null) {
+            throw $this->createNotFoundException('Tuteur introuvable');
+        }
+
+        return $this->render('tuteur/show.html.twig', [
+            'tuteur' => $tuteur,
+            'competences' => FormController::COMPETENCES,
+        ]);
+    }
+
+    /** Liste à plat de tous les étudiants avec leur tuteur et leur sujet. */
+    #[Route('/etudiants', name: 'etudiant_index', methods: ['GET'])]
+    public function etudiants(TuteurProvider $provider): Response
+    {
+        $etudiants = [];
+        foreach ($provider->findAll() as $tuteur) {
+            foreach ($tuteur['etudiants'] as $etudiant) {
+                $etudiants[] = [
+                    'nom' => $etudiant['prenom'] . ' ' . $etudiant['nom'],
+                    'sujet' => $etudiant['sujet'],
+                    'tuteur' => $tuteur['prenom'] . ' ' . $tuteur['nom'],
+                    'id_tuteur' => $tuteur['id'],
+                    'entreprise' => $tuteur['entreprise'],
+                ];
+            }
+        }
+
+        return $this->render('tuteur/etudiants.html.twig', [
+            'etudiants' => $etudiants,
         ]);
     }
 }
