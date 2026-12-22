@@ -9,9 +9,6 @@ RUN apt-get update && apt-get install -y \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# Installer Symfony CLI
-RUN curl -sS https://get.symfony.com/cli/installer | bash && \
-    mv /root/.symfony*/bin/symfony /usr/local/bin/symfony
 
 # Installer Composer
 RUN curl -sS https://getcomposer.org/installer -o /tmp/composer-setup.php \
