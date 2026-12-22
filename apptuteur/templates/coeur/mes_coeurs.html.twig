@@ -12,7 +12,7 @@
     <section>
         <h2>Mes matchs</h2>
         {% for profil in matchs %}
-            {% include 'profil/_card.html.twig' with {profil: profil} %}
+            {% include 'profil/_carte.html.twig' with {profil: profil} %}
         {% else %}
             <p>Vous n'avez encore aucun match.</p>
         {% endfor %}
@@ -21,7 +21,7 @@
     <section>
         <h2>Cœurs envoyés</h2>
         {% for coeur in envoyes %}
-            {% include 'profil/_card.html.twig' with {profil: coeur.destinataire} %}
+            {% include 'profil/_carte.html.twig' with {profil: coeur.destinataire} %}
             <p>Envoyé le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
             <form action="{{ path('coeur_retirer', {id: coeur.id}) }}" method="post">
                 <input type="hidden" name="_token" value="{{ csrf_token('coeur_retirer' ~ coeur.id) }}">
@@ -35,7 +35,7 @@
     <section>
         <h2>Cœurs reçus</h2>
         {% for coeur in recus %}
-            {% include 'profil/_card.html.twig' with {profil: coeur.emetteur} %}
+            {% include 'profil/_carte.html.twig' with {profil: coeur.emetteur} %}
             <p>Reçu le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
         {% else %}
             <p>Vous n'avez encore reçu aucun cœur.</p>

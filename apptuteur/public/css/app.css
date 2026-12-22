@@ -196,37 +196,7 @@ form button {
     padding: 0.65rem;
 }
 
-/* Messages d'erreur des formulaires et alertes */
-form ul,
-.form-errors,
-ul.errors {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    margin: 0;
-    padding: 0.75rem 1rem 0.75rem 2.25rem;
-    color: #991b1b;
-    background-color: #fef2f2;
-    border: 1px solid #fecaca;
-    border-left: 4px solid #dc2626;
-    border-radius: 0.5rem;
-    box-shadow: none;
-}
-
-form ul li,
-.form-errors li,
-ul.errors li {
-    width: auto;
-    padding: 0.2rem 0;
-    color: inherit;
-    text-align: left;
-}
-
-.alert-danger,
-.alert-error,
-.error-message,
-.form-error-message,
-.invalid-feedback {
+.alert-danger {
     padding: 0.75rem 1rem;
     color: #991b1b;
     background-color: #fef2f2;
@@ -244,3 +214,4 @@ ul.errors li {
     border-left: 4px solid #22c55e;
     border-radius: 0.5rem;
 }
+
