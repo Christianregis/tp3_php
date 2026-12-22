@@ -9,6 +9,14 @@ use Symfony\Component\HttpFoundation\Request;
 
 class SujetController extends AbstractController
 {
+    /**
+     * Affiche la liste des sujets, éventuellement filtrée par entreprise.
+     *
+     * @param TuteurProvider $tuteurProvider Fournisseur des données des tuteurs
+     * @param Request $request Requête HTTP contenant éventuellement le filtre entreprise
+     *
+     * @return \Symfony\Component\HttpFoundation\Response Réponse contenant la page de la liste des sujets
+     */
     #[Route('/sujets', name: 'sujet_index', methods: ['GET'])]
     public function index(TuteurProvider $tuteurProvider, Request $request)
     {

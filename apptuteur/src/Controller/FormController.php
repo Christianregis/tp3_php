@@ -35,8 +35,13 @@ class FormController extends AbstractController
 
 
 
+    /**
+     * Affiche le formulaire de création d'un tuteur.
+     *
+     * @return Response
+     */
     #[Route('/tuteur/nouveau', methods: ['GET'], name: 'tuteur_nouveau')]
-    public function nouveau()
+    public function nouveau(): Response
     {
 
         $competences = self::COMPETENCES;
@@ -54,8 +59,15 @@ class FormController extends AbstractController
         ]);
     }
 
+    /**
+     * Valide et traite les données envoyées depuis le formulaire de tuteur.
+     *
+     * @param Request $request Requête contenant les données du formulaire
+     *
+     * @return Response
+     */
     #[Route('/tuteur/enregistrer', methods: ['POST'], name: 'tuteur_enregistrer')]
-    public function enregistrer(Request $request)
+    public function enregistrer(Request $request): Response
     {
         // Si je veux récupérer les données du formulaire, je peux utiliser $request->query->get() (En GET) et $request->request->all() (En POST) pour les champs multiples (checkboxes, selects multiples).
 
@@ -128,6 +140,11 @@ class FormController extends AbstractController
         ]);
     }
 
+    /**
+     * Affiche le formulaire de recherche des tuteurs.
+     *
+     * @return Response
+     */
     #[Route('/search_tuteur', methods: ['GET'])]
     public function searchTuteur(): Response
     {
@@ -166,6 +183,13 @@ class FormController extends AbstractController
         return new Response($html);
     }
 
+    /**
+     * Recherche les tuteurs correspondant aux critères envoyés.
+     *
+     * @param Request $request Requête contenant le nom, les compétences et les langues recherchés
+     *
+     * @return Response
+     */
     #[Route('/search_tuteur', methods: ['POST'])]
     public function verify(Request $request): Response
     {

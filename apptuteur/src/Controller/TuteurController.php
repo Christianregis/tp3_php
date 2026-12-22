@@ -13,7 +13,13 @@ final class TuteurController extends AbstractController
 {
     private const COLONNES_TRIABLES = ['nom', 'entreprise', 'etudiants'];
 
-    /** Liste des tuteurs en tableau ou en cartes, triable sur une liste blanche de colonnes. */
+    /**
+     * Affiche la liste des tuteurs sous forme de tableau ou de cartes.
+     *
+     * @param TuteurProvider $provider Fournisseur des données des tuteurs
+     * @param Request $request Requête HTTP contenant les options de tri et d'affichage
+     * @return Response Réponse contenant la page de liste des tuteurs
+     */
     #[Route('/tuteurs', name: 'tuteur_index', methods: ['GET'])]
     public function index(TuteurProvider $provider, Request $request): Response
     {
@@ -46,7 +52,14 @@ final class TuteurController extends AbstractController
         ]);
     }
 
-    /** Fiche d'un tuteur ; erreur 404 si l'identifiant n'existe pas. */
+    /**
+     * Affiche la fiche détaillée d'un tuteur.
+     *
+     * @param int $id Identifiant du tuteur
+     * @param TuteurProvider $provider Fournisseur des données des tuteurs
+     * @return Response Réponse contenant la fiche du tuteur
+     * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException Si le tuteur n'existe pas
+     */
     #[Route('/tuteurs/{id<\d+>}', name: 'tuteur_show', methods: ['GET'])]
     public function show(int $id, TuteurProvider $provider): Response
     {
@@ -61,7 +74,12 @@ final class TuteurController extends AbstractController
         ]);
     }
 
-    /** Liste à plat de tous les étudiants avec leur tuteur et leur sujet. */
+    /**
+     * Affiche la liste à plat des étudiants avec leur tuteur et leur sujet.
+     *
+     * @param TuteurProvider $provider Fournisseur des données des tuteurs et des étudiants
+     * @return Response Réponse contenant la page de liste des étudiants
+     */
     #[Route('/etudiants', name: 'etudiant_index', methods: ['GET'])]
     public function etudiants(TuteurProvider $provider): Response
     {

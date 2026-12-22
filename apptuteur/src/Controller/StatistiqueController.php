@@ -10,6 +10,14 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class StatistiqueController extends AbstractController
 {
+    /**
+     * Affiche les statistiques générales de l'application.
+     *
+     * @param ProfilRepository $profilRepo Repository des profils
+     * @param CoeurRepository $coeurRepo Repository des cœurs
+     *
+     * @return Response La réponse contenant la vue des statistiques
+     */
     #[Route('/statistique', name: 'stats_index', methods: ['GET'])]
     public function stats_index(ProfilRepository $profilRepo, CoeurRepository $coeurRepo): Response
     {

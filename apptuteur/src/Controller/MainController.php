@@ -11,6 +11,7 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class MainController extends AbstractController
 {
+
     private const COMPETENCES = [
         'web' => 'Développement web',
         'java' => 'Java',
@@ -19,6 +20,12 @@ class MainController extends AbstractController
         'data' => 'Data / IA',
     ];
 
+    /**
+     * Affiche une page de bienvenue personnalisée.
+     *
+     * @param string $nom Nom à afficher
+     * @return Response
+     */
     #[Route("/bonjour/{nom}", name: 'bonjour', defaults: ['nom' => 'Inconnu'])]
     public function indexbis(string $nom)
     {
@@ -28,6 +35,13 @@ class MainController extends AbstractController
     }
 
 
+    /**
+     * Calcule le double d'un nombre.
+     *
+     * @param int $nombre Nombre à multiplier par deux
+     * @return Response
+     * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException Si le nombre est supérieur à 100
+     */
     public function indexter(int $nombre)
     {
         if ($nombre >  100) {
@@ -39,6 +53,14 @@ class MainController extends AbstractController
             '<html><body><h1>Le resultat du calcul est : ' . $resultat . '</h1></body></html>'
         );
     }
+
+    /**
+     * Affiche la liste des tuteurs, avec éventuellement un tri.
+     *
+     * @param TuteurProvider $tuteurProvider Fournisseur des données des tuteurs
+     * @param Request $request Requête HTTP contenant les paramètres de tri
+     * @return Response
+     */
     #[Route('/tuteurs', name: 'tuteur_index', methods: ['GET'])]
     public function index(TuteurProvider $tuteurProvider, Request $request)
     {
@@ -69,6 +91,14 @@ class MainController extends AbstractController
         ]);
     }
 
+    /**
+     * Affiche les détails d'un tuteur.
+     *
+     * @param int $id Identifiant du tuteur
+     * @param TuteurProvider $tuteurProvider Fournisseur des données des tuteurs
+     * @return Response
+     * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException Si le tuteur est introuvable
+     */
     #[Route('tuteurs/{id}', name: 'tuteur_show', methods: ['GET'], requirements: ['nom' => '\d+'])]
     public function show(int $id, TuteurProvider $tuteurProvider)
     {
