@@ -93,8 +93,17 @@ final class CoeurController extends AbstractController
             return $this->redirectToRoute('demo_connexion');
         }
 
+        $matchs = $coeurRepo->findMatchs($moi);
+        $profilMatchsResults = [];
+        foreach ($matchs as $match) {
+            if ($match->getDestinataire() == $moi) {
+                $profilMatchsResults[] = $match->getEmetteur();
+            } else {
+                $profilMatchsResults[] = $match->getDestinataire();
+            }
+        }
         return $this->render('coeur/mes_coeurs.html.twig', [
-            'matchs' => $coeurRepo->findMatchs($moi),
+            'matchs' => $profilMatchsResults,
             'envoyes' => $coeurRepo->findBy(['emetteur' => $moi], ['dateEnvoi' => 'DESC']),
             'recus' => $coeurRepo->findBy(['destinataire' => $moi], ['dateEnvoi' => 'DESC']),
         ]);
