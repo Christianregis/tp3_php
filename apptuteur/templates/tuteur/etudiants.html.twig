@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% import 'macros/ui.html.twig' as ui %}
+
+{% block title %}Étudiants - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Les étudiants</h1>
+
+    <div class="defilement">
+        <table class="tableau">
+            <thead>
+                <tr><th scope="col">Étudiant</th><th scope="col">Tuteur</th><th scope="col">Entreprise</th><th scope="col">Sujet</th></tr>
+            </thead>
+            <tbody>
+                {% for etudiant in etudiants %}
+                    <tr>
+                        <td>{{ etudiant.nom }}</td>
+                        <td><a href="{{ path('tuteur_show', {id: etudiant.id_tuteur}) }}">{{ etudiant.tuteur }}</a></td>
+                        <td>{{ etudiant.entreprise }}</td>
+                        <td>{{ ui.badge(etudiant.sujet) }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4">Aucun étudiant</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

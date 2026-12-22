@@ -15,7 +15,7 @@
         {% set route = app.request.attributes.get('_route') %}
         <ul>
             <li><a href="{{ path('tuteur_index') }}" class="{{ route == 'tuteur_index' ? 'active' : '' }}">Tuteurs</a></li>
-            <li><a href="#">Etudiants</a></li>
+            <li><a href="{{ path('etudiant_index') }}" class="{{ route == 'etudiant_index' ? 'actif' : '' }}">Étudiants</a></li>
             <li><a href="{{ path('sujet_index') }}" class="{{ route == 'sujet_index' ? 'active' : '' }}">Sujets</a></li>
             <li><a href="{{ path('profil_index') }}" class="{{ route == 'profil_index' ? 'active' : '' }}">Profils</a></li>
             <li><a href="{{ path('profil_decouvrir') }}" class="{{ route == 'profil_decouvrir' ? 'active' : '' }}">Découvrir</a></li>
