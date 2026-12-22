@@ -11,7 +11,7 @@ class FormController extends AbstractController
 {
     private const FORM_TEMPLATE = 'tuteur/nouveau.html.twig';
 
-    private const COMPETENCES = [
+    public const COMPETENCES = [
         'web' => 'Développement web',
         'java' => 'Java',
         'devops' => 'DevOps',
