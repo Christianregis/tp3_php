@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 
-final class CoeurController extends AbstractController
+final class TuteurController extends AbstractController
 {
     private const COLONNES_TRIABLES = ['nom', 'entreprise', 'etudiants'];
 
@@ -45,7 +45,7 @@ final class CoeurController extends AbstractController
             'competences' => FormController::COMPETENCES,
         ]);
     }
-    
+
     /** Fiche d'un tuteur ; erreur 404 si l'identifiant n'existe pas. */
     #[Route('/tuteurs/{id<\d+>}', name: 'tuteur_show', methods: ['GET'])]
     public function show(int $id, TuteurProvider $provider): Response
